@@ -60,7 +60,7 @@ export class AvailabilityService {
     await this.#bus.publish('caregiver.policy_changed', { caregiverId, policyId });
   }
 
-  async search({ date, service, zone = '' }) {
+  async search({ date, service, zone = '', maxPrice = null }) {
     const now = this.#clock.now();
     const caregivers = new Map((await this.#caregivers.findAll()).map((c) => [c.id, c]));
     const slots = await this.#slots.findAll((s) =>
@@ -69,6 +69,7 @@ export class AvailabilityService {
     return slots
       .map((slot) => ({ slot, caregiver: caregivers.get(slot.caregiverId) }))
       .filter(({ caregiver }) => caregiver && (!zone || caregiver.zone === zone))
+      .filter(({ caregiver }) => !maxPrice || caregiver.priceFor(service) <= maxPrice)
       .sort((a, b) => a.slot.startsAt() - b.slot.startsAt());
   }
 
