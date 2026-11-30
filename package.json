@@ -8,7 +8,7 @@
     "start": "npx --yes serve -l 5173 .",
     "test": "node --test"
   },
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22" },
   "author": "José Manuel Sánchez",
   "license": "MIT"
 }

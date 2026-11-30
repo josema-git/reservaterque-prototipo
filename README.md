@@ -61,7 +61,7 @@ Buenas prácticas: plantillas HTML con escape automático (previene XSS), errore
 
 ## Instalación y ejecución local
 
-Requisitos: Git y Node.js 18 o superior (o Python 3, si prefieres no usar Node). No hay dependencias que instalar.
+Requisitos: Git y Node.js 22 o superior, como indica `.nvmrc` (o Python 3, si prefieres no usar Node). No hay dependencias que instalar.
 
 ```bash
 git clone https://github.com/josema-git/reservaterque-prototipo.git
