@@ -9,6 +9,7 @@ import { addDays, dateKey } from '../../shared/time.js';
 import { CAREGIVERS, OWNERS } from '../../app/seed.js';
 
 const ZONES = [...new Set(CAREGIVERS.map((c) => c.zone))];
+const PRICE_LIMITS = [30000, 60000, 90000];
 
 function nextDays(now) {
   const today = dateKey(now);
@@ -144,6 +145,7 @@ export const ownerView = {
         ${field('Servicio', html`<select name="service">${Object.values(SERVICES).map((s) => html`<option value="${s.id}" ${s.id === ui.search.service ? 'selected' : ''}>${s.label}</option>`)}</select>`)}
         ${field('Fecha', html`<select name="date">${days.map((d) => html`<option value="${d}" ${d === ui.search.date ? 'selected' : ''}>${formatDay(d)}</option>`)}</select>`)}
         ${field('Barrio o municipio', html`<select name="zone"><option value="">Todo el Valle de Aburrá</option>${ZONES.map((z) => html`<option value="${z}" ${z === ui.search.zone ? 'selected' : ''}>${z}</option>`)}</select>`)}
+        ${field('Precio máximo', html`<select name="maxPrice"><option value="">Cualquier precio</option>${PRICE_LIMITS.map((p) => html`<option value="${p}" ${p === ui.search.maxPrice ? 'selected' : ''}>Hasta ${formatCOP(p)}</option>`)}</select>`)}
         <button class="btn" type="submit">Buscar horarios</button>
       </form>
 
@@ -178,7 +180,7 @@ export const ownerView = {
       ctx.ui.search.pet = OWNERS.find((o) => o.id === el.value).pet;
     },
     'owner-search': (ctx, el, data) => {
-      Object.assign(ctx.ui.search, { pet: data.get('pet'), service: data.get('service'), date: data.get('date'), zone: data.get('zone') });
+      Object.assign(ctx.ui.search, { pet: data.get('pet'), service: data.get('service'), date: data.get('date'), zone: data.get('zone'), maxPrice: Number(data.get('maxPrice')) || null });
     },
     'owner-hold': async (ctx, el) => {
       const booking = await ctx.app.bookingService.requestBooking({ ownerId: ctx.ui.ownerId, petName: ctx.ui.search.pet, slotId: el.dataset.slot });
