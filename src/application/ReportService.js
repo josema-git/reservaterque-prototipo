@@ -1,5 +1,10 @@
 import { PaymentStatus } from '../domain/Payment.js';
 import { SlotState } from '../domain/Slot.js';
+import { STATUS_LABELS } from '../domain/BookingStatus.js';
+import { getService } from '../domain/ServiceCatalog.js';
+import { toCsv } from '../shared/csv.js';
+
+const CSV_HEADERS = ['id', 'servicio', 'mascota', 'cuidador', 'fecha', 'hora', 'valor', 'estado', 'reembolso'];
 
 // Indicadores del panel administrativo, alineados con los criterios de
 // aceptación del documento de formulación.
@@ -53,5 +58,17 @@ export class ReportService {
       const booked = own.filter((s) => s.state === SlotState.BOOKED).length;
       return { caregiver: c, total: own.length, booked, ratio: own.length ? booked / own.length : 0 };
     });
+  }
+
+  async bookingsCsv() {
+    const [bookings, caregivers] = await Promise.all([this.#bookings.findAll(), this.#caregivers.findAll()]);
+    const names = new Map(caregivers.map((c) => [c.id, c.name]));
+    const rows = bookings
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .map((b) => [
+        b.id, getService(b.service).label, b.petName, names.get(b.caregiverId) ?? '',
+        b.date, b.start, b.price, STATUS_LABELS[b.status] ?? b.status, b.refundAmount,
+      ]);
+    return toCsv(CSV_HEADERS, rows);
   }
 }
