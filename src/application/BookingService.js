@@ -7,6 +7,7 @@ import { newId } from '../shared/ids.js';
 import { HOUR } from '../shared/time.js';
 
 const S = BookingStatus;
+const MAX_PET_NAME = 40;
 
 // Casos de uso del ciclo de vida de la reserva. Toda operación que cambia un
 // horario se ejecuta dentro del candado de ese horario (KeyedMutex) y los
@@ -25,7 +26,9 @@ export class BookingService {
   }
 
   async requestBooking({ ownerId, petName, slotId }) {
-    if (!petName?.trim()) throw new ValidationError('Escribe el nombre de tu mascota.');
+    const name = petName?.trim() ?? '';
+    if (!name) throw new ValidationError('Escribe el nombre de tu mascota.');
+    if (name.length > MAX_PET_NAME) throw new ValidationError(`El nombre de la mascota admite máximo ${MAX_PET_NAME} caracteres.`);
     const events = [];
     const booking = await this.#mutex.run(`slot:${slotId}`, async () => {
       const now = this.#clock.now();
@@ -36,7 +39,7 @@ export class BookingService {
 
       const caregiver = await this.#caregivers.findById(slot.caregiverId);
       const created = Booking.create({
-        id: newId('rsv'), ownerId, petName, slot,
+        id: newId('rsv'), ownerId, petName: name, slot,
         price: caregiver.priceFor(slot.service), policy: caregiver.policy,
         now, holdMinutes: this.#config.holdMinutes,
       });
