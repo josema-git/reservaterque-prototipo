@@ -35,6 +35,7 @@ export const adminView = {
         <p class="lead">El equipo de Terque solo interviene en excepciones. Aquí ve el estado de cada reserva y cada pago.</p>
       </div>
       <div class="row">
+        <button type="button" class="btn btn--ghost" data-action="admin-export-csv">Descargar CSV</button>
         <button type="button" class="btn btn--ghost" data-action="admin-expire">Revisar bloqueos vencidos</button>
         <button type="button" class="btn" data-action="admin-reconcile">Conciliar pagos pendientes</button>
       </div>
@@ -88,6 +89,14 @@ export const adminView = {
   },
 
   actions: {
+    'admin-export-csv': async (ctx) => {
+      const csv = await ctx.app.reportService.bookingsCsv();
+      const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: 'reservas-terque.csv' });
+      link.click();
+      URL.revokeObjectURL(url);
+      ctx.toast('Archivo de reservas descargado.');
+    },
     'admin-reconcile': async (ctx) => {
       const { checked, resolved } = await ctx.app.paymentService.reconcile();
       ctx.toast(checked ? `Conciliación: ${resolved} de ${checked} pago(s) pendiente(s) resuelto(s).` : 'No hay pagos pendientes por conciliar.');
